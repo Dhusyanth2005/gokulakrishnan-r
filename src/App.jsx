@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import "@google/model-viewer";
+import { supabase } from "./lib/supabase";
+import AdminWorksManagement from "./pages/AdminWorksManagement";
 import vertebraeModel from "./assets/vertabrae.glb";
 import whoCertPdf from "./assets/WHO certificate f965d5ee-b922-451a-ae98-14a27a1d346d.pdf";
 import cervicalSpineImg from "./assets/primephysio-cervical-spine.png";
@@ -16,23 +19,6 @@ import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
 import glitterTexture from "./assets/glitter-texture.svg";
 import ReviewCarousel from "./components/ReviewCarousel";
 import DepthCarousel from "./components/DepthCarousel";
-import work1Img from "./assets/works/work-1.jpg";
-import work2Img from "./assets/works/work-2.jpg";
-import work3Img from "./assets/works/work-3.jpg";
-import work4Img from "./assets/works/work-4.jpg";
-import work5Img from "./assets/works/work-5.jpg";
-import work6Img from "./assets/works/work-6.jpg";
-import work7Img from "./assets/works/work-7.jpg";
-
-const WORKS = [
-  { image: work1Img, alt: "Leading a group upper-limb mobility session in Nagapattinam" },
-  { image: work2Img, alt: "In the physiotherapy department beside a shoulder wheel" },
-  { image: work3Img, alt: "Supervising prone forearm support rehabilitation" },
-  { image: work4Img, alt: "Guiding standing lumbar extension screening" },
-  { image: work5Img, alt: "Supervising McKenzie prone press-up exercise" },
-  { image: work6Img, alt: "Guiding single knee-to-chest Williams flexion stretch" },
-  { image: work7Img, alt: "Supervising crook-lying core and pelvic mobility exercise" },
-];
 
 /* ---------- Content (from Gokulakrishnan_R_CV) ---------- */
 const PROFILE = {
@@ -117,45 +103,6 @@ const CERTS = [
   { t: "Workshop on Ergonomics: Pain Free Work Spaces, Role of Professionals", by: "Workshop", when: "Jun 2025" },
   { t: "Customer Care Management", by: "Meenakshi Hospital", when: "Sep 2024" },
   { t: "International Physiotherapy Conference Physiotroops 2k23", by: "Christian College of Physiotherapy, Colachel", when: "2023" },
-];
-
-const REVIEWS = [
-  {
-    name: "Dr. Karthikeyan S.",
-    role: "Senior Physiotherapist · Orthopaedic Rotation",
-    quote:
-      "Gokulakrishnan approaches every patient with patience and structured clinical reasoning. His post-operative knee and spine exercise progressions are thorough and easy to follow.",
-  },
-  {
-    name: "Meenakshi R.",
-    role: "Outpatient Rehab Patient · Coimbatore",
-    quote:
-      "He always explained why each stretch and exercise mattered. Within weeks, my neck stiffness reduced significantly and I felt confident continuing on my own.",
-  },
-  {
-    name: "Anitha V.",
-    role: "Fellow Trainee Intern · Multi-Speciality Ward",
-    quote:
-      "Dependable, calm under busy ward schedules, and always ready to help the team. He listens carefully to patient feedback and adjusts plans thoughtfully.",
-  },
-  {
-    name: "Suresh Babu M.",
-    role: "Post-Stroke Rehab Patient · Thanjavur",
-    quote:
-      "His patience during my gait and balance training made a huge difference. Step by step, he helped me regain confidence walking independently at home.",
-  },
-  {
-    name: "Dr. Priya N.",
-    role: "Clinical Supervisor · Super-Speciality ICU",
-    quote:
-      "Shows strong anatomical knowledge and gentle bedside manner. Very proactive with chest physiotherapy and early mobilization protocols.",
-  },
-  {
-    name: "Arvind K.",
-    role: "Shoulder Rehab Patient · Coimbatore",
-    quote:
-      "Gokulakrishnan guided my shoulder rehabilitation with remarkable patience and care. He explained every movement clearly, and my mobility and daily comfort improved steadily.",
-  },
 ];
 
 function CertModal({ cert, onClose }) {
@@ -403,41 +350,58 @@ function Pulse() {
 }
 
 /* ---------- Page ---------- */
-export default function App() {
+function PortfolioPage() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [cert, setCert] = useState(null);
-  const [reviews, setReviews] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("physio_reviews_v1") || "[]");
-      return Array.isArray(saved) && saved.length ? [...saved, ...REVIEWS] : REVIEWS;
-    } catch {
-      return REVIEWS;
-    }
-  });
+  const [works, setWorks] = useState([]);
+  const [workLayouts, setWorkLayouts] = useState({});
+  const [reviews, setReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState({ name: "", role: "", rating: 5, quote: "" });
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewSent, setReviewSent] = useState(false);
-  const [reviewIndex, setReviewIndex] = useState(() => (reviews.length >= 3 ? 1 : 0));
+  const [reviewIndex, setReviewIndex] = useState(0);
   const modelRef = useRef(null);
 
-  const handleReviewSubmit = (e) => {
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+    (async () => {
+      const [worksRes, reviewsRes] = await Promise.all([
+        supabase.from("works").select("id, image_url, alt").order("created_at", { ascending: false }),
+        supabase.from("reviews").select("id, name, role, rating, quote").order("created_at", { ascending: false }),
+      ]);
+      if (cancelled) return;
+      if (!worksRes.error && worksRes.data) {
+        setWorks(worksRes.data.map((w) => ({ id: w.id, image: w.image_url, alt: w.alt })));
+      }
+      if (!reviewsRes.error && reviewsRes.data) {
+        setReviews(reviewsRes.data);
+        setReviewIndex(reviewsRes.data.length >= 3 ? 1 : 0);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
     const name = reviewForm.name.trim().slice(0, 50);
     const quote = clampReviewWords(reviewForm.quote.trim()).slice(0, MAX_REVIEW_CHARS);
-    const role = reviewForm.role.trim().slice(0, 60) || "Patient / Colleague";
+    const role = reviewForm.role.trim().slice(0, 60);
     if (!name || !quote) return;
     const nextReview = { name, role, rating: reviewForm.rating, quote };
-    setReviews((prev) => [nextReview, ...prev]);
-    setReviewIndex(0);
-    try {
-      const saved = JSON.parse(localStorage.getItem("physio_reviews_v1") || "[]");
-      const updated = Array.isArray(saved) ? [nextReview, ...saved] : [nextReview];
-      localStorage.setItem("physio_reviews_v1", JSON.stringify(updated));
-    } catch {
-      // ignore storage errors
+
+    if (supabase) {
+      const { data, error } = await supabase.from("reviews").insert(nextReview).select().single();
+      setReviews((prev) => [error || !data ? nextReview : data, ...prev]);
+    } else {
+      setReviews((prev) => [nextReview, ...prev]);
     }
+
+    setReviewIndex(0);
     setReviewForm({ name: "", role: "", rating: 5, quote: "" });
     setReviewOpen(false);
     setReviewSent(true);
@@ -681,55 +645,72 @@ export default function App() {
             title="Clinical works"
             note="Moments from hands-on patient rehabilitation, exercise supervision, and community physiotherapy sessions."
           />
-          {/* Mobile: DepthCarousel */}
-          <div className="md:hidden pb-4" style={{ height: "520px", position: "relative" }}>
-            <DepthCarousel
-              items={WORKS}
-              depth={220}
-              spread={90}
-              tilt={22}
-              tiltDirection="right"
-              perspective={1400}
-              visibleCards={4}
-              falloff={0.2}
-              blur={6}
-              autoplay={false}
-              loop
-              cardWidth={310}
-              cardHeight={400}
-              radius={18}
-              tint="#05060a"
-              duration={700}
-              ease="power3.out"
-              autoplayDelay={3200}
-              showControls
-              showIndicators
-            />
-          </div>
+          {works.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-ink/20 bg-white/80 p-10 text-center">
+              <p className="font-display text-2xl font-semibold text-ink">No clinical works uploaded yet</p>
+              <p className="mt-2 text-sm text-ink/65">
+                Photos uploaded from the admin gallery will appear here.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile: DepthCarousel */}
+              <div className="md:hidden pb-4" style={{ height: "520px", position: "relative" }}>
+                <DepthCarousel
+                  items={works}
+                  depth={220}
+                  spread={90}
+                  tilt={22}
+                  tiltDirection="right"
+                  perspective={1400}
+                  visibleCards={4}
+                  falloff={0.2}
+                  blur={6}
+                  autoplay={false}
+                  loop
+                  cardWidth={310}
+                  cardHeight={400}
+                  radius={18}
+                  tint="#05060a"
+                  duration={700}
+                  ease="power3.out"
+                  autoplayDelay={3200}
+                  showControls
+                  showIndicators
+                />
+              </div>
 
-          {/* Desktop: Flowing gallery */}
-          <div className="hidden md:grid md:grid-cols-12 gap-5">
-            {WORKS.map((w, i) => (
-              <Reveal
-                key={w.alt}
-                delay={i * 110}
-                fall
-                className={i === 0 ? "md:col-span-6" : "md:col-span-3"}
-              >
-                <figure className="group relative h-80 overflow-hidden rounded-3xl border border-ink/10 bg-mint/30 shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
-                  <img
-                    src={w.image}
-                    alt={w.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-105"
-                  />
-                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent p-5 pt-14 text-sm font-medium text-white opacity-0 translate-y-2 transition duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-                    {w.alt}
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
+              {/* Desktop: Flowing gallery */}
+              <div className="hidden md:grid md:grid-cols-12 md:grid-flow-dense gap-5">
+                {works.map((w, i) => {
+                  const key = w.id || w.image;
+                  const isHorizontal = workLayouts[key] === "horizontal";
+                  return (
+                    <Reveal
+                      key={key}
+                      delay={i * 110}
+                      fall
+                      className={isHorizontal ? "md:col-span-6" : "md:col-span-3"}
+                    >
+                      <figure className="group relative h-80 overflow-hidden rounded-3xl border border-ink/10 bg-mint/30 shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+                        <img
+                          src={w.image}
+                          alt={w.alt}
+                          loading="lazy"
+                          onLoad={(e) => {
+                            const { naturalWidth, naturalHeight } = e.currentTarget;
+                            const next = naturalWidth > naturalHeight * 1.05 ? "horizontal" : "vertical";
+                            setWorkLayouts((prev) => (prev[key] === next ? prev : { ...prev, [key]: next }));
+                          }}
+                          className="h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-105"
+                        />
+                      </figure>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -890,64 +871,103 @@ export default function App() {
               </button>
             </Reveal>
           </div>
-          <ReviewCarousel
-            items={reviews}
-            activeIndex={reviewIndex}
-            onChangeIndex={setReviewIndex}
-            scale={0.8}
-            renderItem={(r, { isCenter }) => (
-              <figure
-                className={`flex flex-col justify-between rounded-3xl bg-white p-6 sm:p-7 transition-shadow duration-300 ${
-                  isCenter
-                    ? "min-h-[300px] sm:min-h-[285px] border border-teal/25 shadow-xl ring-1 ring-inset ring-teal/15"
-                    : "min-h-[245px] border border-ink/10 shadow-sm cursor-pointer hover:border-teal/30"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-coral" aria-label={`${r.rating ?? 5} out of 5 stars`}>
-                    {Array.from({ length: 5 }).map((_, starIdx) => (
-                      <svg
-                        key={starIdx}
-                        width={isCenter ? "17" : "15"}
-                        height={isCenter ? "17" : "15"}
-                        viewBox="0 0 24 24"
-                        fill={starIdx < (r.rating ?? 5) ? "currentColor" : "none"}
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                      </svg>
-                    ))}
+          {reviews.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-ink/20 bg-white/80 p-10 text-center">
+              <p className="font-display text-2xl font-semibold text-ink">No reviews yet</p>
+              <p className="mt-2 text-sm text-ink/65">
+                Be the first patient, colleague, or supervisor to share feedback.
+              </p>
+            </div>
+          ) : (
+            <ReviewCarousel
+              items={reviews}
+              activeIndex={reviewIndex}
+              onChangeIndex={setReviewIndex}
+              scale={0.8}
+              renderItem={(r, { isCenter }) => (
+                <figure
+                  className={`flex flex-col justify-between rounded-3xl bg-white p-6 sm:p-7 transition-shadow duration-300 ${
+                    isCenter
+                      ? "min-h-[300px] sm:min-h-[285px] border border-teal/25 shadow-xl ring-1 ring-inset ring-teal/15"
+                      : "min-h-[245px] border border-ink/10 shadow-sm cursor-pointer hover:border-teal/30"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-1 text-coral" aria-label={`${r.rating ?? 5} out of 5 stars`}>
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <svg
+                          key={starIdx}
+                          width={isCenter ? "17" : "15"}
+                          height={isCenter ? "17" : "15"}
+                          viewBox="0 0 24 24"
+                          fill={starIdx < (r.rating ?? 5) ? "currentColor" : "none"}
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <blockquote className={`mt-3.5 text-ink/85 leading-relaxed ${isCenter ? "text-base" : "text-sm line-clamp-4"}`}>
+                      “{r.quote}”
+                    </blockquote>
                   </div>
-                  <blockquote className={`mt-3.5 text-ink/85 leading-relaxed ${isCenter ? "text-base" : "text-sm line-clamp-4"}`}>
-                    “{r.quote}”
-                  </blockquote>
-                </div>
-                <figcaption className="mt-5 pt-4 border-t border-ink/10 flex items-center gap-3">
-                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-mint font-display font-semibold text-teal text-sm">
-                    {r.name.split(" ").filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || "R"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm text-ink truncate">{r.name}</p>
-                    <p className="text-xs text-ink/60 truncate">{r.role}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            )}
-          />
+                  <figcaption className="mt-5 pt-4 border-t border-ink/10 flex items-center gap-3">
+                    <span className="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-mint font-display font-semibold text-teal text-sm">
+                      {r.name.split(" ").filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || "R"}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-ink truncate">{r.name}</p>
+                      <p className="text-xs text-ink/60 truncate">{r.role?.trim() || "Patient"}</p>
+                    </div>
+                  </figcaption>
+                </figure>
+              )}
+            />
+          )}
         </div>
       </section>
 
-      {/* Contact */}
-      <section id="contact" className="py-24">
-        <div className="mx-auto max-w-4xl px-5 text-center">
-          <Reveal>
-            <h2 className="font-display text-4xl sm:text-5xl leading-tight">Looking for a physiotherapist to join your team?</h2>
-            <p className="mt-4 text-lg text-ink/70">Call, email or message me on LinkedIn. I'd be glad to talk.</p>
-          </Reveal>
-          <Reveal delay={120}>
-            <div className="mt-10 grid sm:grid-cols-3 gap-4 text-left">
+      {/* Footer & Contact */}
+      <footer id="contact" className="relative overflow-hidden bg-ink text-white">
+        <div
+          className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full opacity-60"
+          style={{ background: "radial-gradient(circle, rgba(14,140,140,0.28) 0%, transparent 70%)" }}
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-10">
+          <div className="grid lg:grid-cols-[1.2fr_.8fr] gap-12 items-start">
+            <Reveal>
+              <div className="flex items-center gap-2.5 font-display text-lg font-semibold">
+                <span className="grid place-items-center w-9 h-9 rounded-xl bg-teal text-white text-sm">GK</span>
+                <span>{PROFILE.name}</span>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-body font-medium text-white/75">BPT</span>
+              </div>
+              <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl leading-tight">
+                Looking for a physiotherapist to join your team?
+              </h2>
+              <p className="mt-4 max-w-xl text-white/70 text-base sm:text-lg leading-relaxed">
+                Call, email, or connect on LinkedIn — I'd be glad to discuss clinical roles and rehabilitation opportunities.
+              </p>
+            </Reveal>
+
+            <Reveal delay={90} className="lg:justify-self-end">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/50">Explore</p>
+              <ul className="mt-4 grid grid-cols-2 gap-x-10 gap-y-2.5 text-sm">
+                {NAV.filter(([id]) => id !== "contact").map(([id, label]) => (
+                  <li key={id}>
+                    <a href={`#${id}`} className="text-white/75 transition hover:text-white">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+
+          <Reveal delay={140}>
+            <div className="mt-12 grid sm:grid-cols-3 gap-4">
               {[
                 {
                   l: "Phone",
@@ -987,28 +1007,38 @@ export default function App() {
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
-                  className="group flex items-start gap-3.5 rounded-2xl bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="group flex items-start gap-3.5 rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10 hover:ring-teal/60"
                 >
-                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-mint text-teal transition-colors group-hover:bg-teal group-hover:text-white">
+                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-teal/20 text-[#7CE0D3] transition-colors group-hover:bg-teal group-hover:text-white">
                     {icon}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-ink/60 flex items-center gap-1">
+                    <p className="text-xs uppercase tracking-wider text-white/55 flex items-center gap-1">
                       {l}
                       {external && (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-teal">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#7CE0D3]">
                           <path d="M14 4h6v6M20 4l-9 9" />
                         </svg>
                       )}
                     </p>
-                    <p className="mt-1 font-semibold break-all">{v}</p>
+                    <p className="mt-1 font-semibold text-white break-all">{v}</p>
                   </div>
                 </a>
               ))}
             </div>
           </Reveal>
+
+          <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55">
+            <p>© {new Date().getFullYear()} {PROFILE.name} · Physiotherapist (BPT)</p>
+            <div className="flex items-center gap-4">
+              <span>Thanjavur · Coimbatore · Chennai</span>
+              <a href="#top" className="font-semibold text-white/80 hover:text-white transition">
+                Back to top ↑
+              </a>
+            </div>
+          </div>
         </div>
-      </section>
+      </footer>
 
       {cert && <CertModal cert={cert} onClose={() => setCert(null)} />}
       {reviewOpen && (
@@ -1019,10 +1049,15 @@ export default function App() {
           onClose={() => setReviewOpen(false)}
         />
       )}
-
-      <footer className="bg-ink text-white/70 py-8 text-center text-sm">
-        © {new Date().getFullYear()} {PROFILE.name} · Physiotherapist
-      </footer>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<PortfolioPage />} />
+      <Route path="/admin-works-managements" element={<AdminWorksManagement />} />
+    </Routes>
   );
 }
