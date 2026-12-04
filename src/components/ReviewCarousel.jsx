@@ -131,30 +131,52 @@ export default function ReviewCarousel({
     dragRef.current = {
       active: true,
       startX: e.clientX,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      v: 0,
       startProg: progressRef.current,
       moved: false,
+      pointerId: e.pointerId,
     };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
   const onPointerMove = (e) => {
-    if (!dragRef.current.active) return;
+    const drag = dragRef.current;
+    if (!drag.active) return;
     const width = containerRef.current?.clientWidth || 600;
-    const slidePx = visible === 3 ? width * 0.38 : width * 0.85;
-    const dx = e.clientX - dragRef.current.startX;
-    if (Math.abs(dx) > 6) dragRef.current.moved = true;
-    const nextProg = dragRef.current.startProg - dx / slidePx;
+    const slidePx = visible === 3 ? width * 0.34 : width * 0.65;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 8) {
+      drag.moved = true;
+      e.currentTarget.setPointerCapture?.(drag.pointerId);
+    }
+    if (!drag.moved) return;
+    const now = performance.now();
+    const dt = Math.max(now - drag.lastT, 1);
+    drag.v = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastT = now;
+    const delta = Math.max(-1.15, Math.min(1.15, dx / slidePx));
+    const nextProg = drag.startProg - delta;
     progressRef.current = nextProg;
     setProgress(nextProg);
   };
 
   const onPointerUp = (e) => {
-    if (!dragRef.current.active) return;
-    const moved = dragRef.current.moved;
-    dragRef.current.active = false;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    const moved = drag.moved;
+    drag.active = false;
+    if (moved) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    }
     if (!moved) return;
-    const snapped = Math.round(progressRef.current);
+    const width = containerRef.current?.clientWidth || 600;
+    const slidePx = visible === 3 ? width * 0.34 : width * 0.65;
+    const projected = progressRef.current - (drag.v * 120) / slidePx;
+    const rawDelta = projected - drag.startProg;
+    const deltaStep = rawDelta > 0.16 ? 1 : rawDelta < -0.16 ? -1 : 0;
+    const snapped = Math.round(drag.startProg) + deltaStep;
     targetRef.current = snapped;
     const normalized = ((snapped % total) + total) % total;
     onChangeIndex(normalized);
