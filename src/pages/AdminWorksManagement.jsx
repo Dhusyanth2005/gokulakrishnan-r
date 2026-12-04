@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   createAdminClient,
   DEFAULT_ADMIN_KEY,
@@ -33,6 +32,15 @@ export default function AdminWorksManagement() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="robots"]');
+    const prev = meta?.getAttribute("content") || "index, follow";
+    if (meta) meta.setAttribute("content", "noindex, nofollow");
+    return () => {
+      if (meta) meta.setAttribute("content", prev);
+    };
+  }, []);
 
   const flashStatus = (msg) => {
     setStatusMsg(msg);
@@ -191,16 +199,13 @@ export default function AdminWorksManagement() {
     return (
       <div className="min-h-screen bg-[#F7FBFA] text-[#0B2E3A] grid place-items-center px-4">
         <div className="w-full max-w-md rounded-3xl border border-ink/10 bg-white p-7 sm:p-8 shadow-xl">
-          <div className="flex items-center justify-between">
+          <div>
             <span className="grid place-items-center w-11 h-11 rounded-2xl bg-[#DFF3EE] text-[#0E8C8C]">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </span>
-            <Link to="/" className="text-sm font-semibold text-[#0E8C8C] hover:underline">
-              Back to portfolio
-            </Link>
           </div>
           <h1 className="mt-5 font-display text-3xl font-semibold">Admin access</h1>
           <p className="mt-2 text-sm text-[#0B2E3A]/70">
@@ -239,13 +244,7 @@ export default function AdminWorksManagement() {
     <div className="min-h-screen bg-[#F7FBFA] text-[#0B2E3A]">
       <header className="sticky top-0 z-40 border-b border-[#0B2E3A]/10 bg-[#F7FBFA]/90 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="text-sm font-semibold text-[#0E8C8C] hover:underline">
-              ← Portfolio
-            </Link>
-            <span className="text-[#0B2E3A]/25">/</span>
-            <h1 className="font-display text-lg sm:text-xl font-semibold">Works & Review Management</h1>
-          </div>
+          <h1 className="font-display text-lg sm:text-xl font-semibold">Works & Review Management</h1>
           <div className="flex items-center gap-2">
             {tab === "works" && (
               <button

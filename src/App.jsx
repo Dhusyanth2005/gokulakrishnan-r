@@ -17,6 +17,7 @@ import skillEducationIcon from "./assets/skills/skill-education.png";
 import skillProblemSolvingIcon from "./assets/skills/skill-problem-solving.png";
 import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
 import glitterTexture from "./assets/glitter-texture.svg";
+import logoImg from "./assets/logo.png";
 import ReviewCarousel from "./components/ReviewCarousel";
 import DepthCarousel from "./components/DepthCarousel";
 
@@ -501,8 +502,8 @@ function PortfolioPage() {
         }`}
       >
         <nav className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
-          <a href="#top" className="flex items-center gap-2 font-display text-lg font-semibold">
-            <span className="grid place-items-center w-8 h-8 rounded-lg bg-teal text-white text-sm">GK</span>
+          <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-semibold">
+            <img src={logoImg} alt="Gokulakrishnan R logo" className="h-9 w-auto object-contain" />
             {PROFILE.name}
           </a>
           <ul className="hidden md:flex items-center gap-1">
@@ -554,7 +555,7 @@ function PortfolioPage() {
               Helping people move well, <span className="text-teal">one session at a time.</span>
             </h1>
             <p className="hero-in mt-6 max-w-xl text-lg text-ink/70 leading-relaxed" style={{ animationDelay: ".4s" }}>
-              I'm {PROFILE.name}, a physiotherapist who has trained across hospitals and rehabilitation centers in Thanjavur, Coimbatore and Chennai.
+              I'm {PROFILE.name}, a physiotherapist who has trained across hospitals and rehabilitation centers in Tamil Nadu.
             </p>
             <div className="hero-in mt-8 flex flex-col sm:inline-grid sm:grid-cols-2 gap-3" style={{ animationDelay: ".55s" }}>
               <a href="#contact" className="text-center rounded-xl bg-ink px-6 py-3 font-semibold text-white whitespace-nowrap transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -786,7 +787,7 @@ function PortfolioPage() {
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[.8fr_1.2fr] gap-12 items-center">
           <Reveal>
             <h2 className="font-display text-4xl sm:text-5xl leading-tight">Research project</h2>
-            <p className="mt-4 text-white/70 text-lg">Studied during my BPT.</p>
+            <p className="mt-4 text-white/70 text-lg">Studied during my Bachelor of Physiotherapy.</p>
           </Reveal>
           <Reveal delay={120}>
             <div className="rounded-3xl bg-white/5 ring-1 ring-white/15 p-8">
@@ -940,7 +941,7 @@ function PortfolioPage() {
           <div className="grid lg:grid-cols-[1.2fr_.8fr] gap-12 items-start">
             <Reveal>
               <div className="flex items-center gap-2.5 font-display text-lg font-semibold">
-                <span className="grid place-items-center w-9 h-9 rounded-xl bg-teal text-white text-sm">GK</span>
+                <img src={logoImg} alt="Gokulakrishnan R logo" className="h-10 w-auto object-contain" />
                 <span>{PROFILE.name}</span>
                 <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-body font-medium text-white/75">BPT</span>
               </div>
@@ -992,7 +993,7 @@ function PortfolioPage() {
                 },
                 {
                   l: "LinkedIn",
-                  v: "gokulakrishnan-r",
+                  v: "gokulakrishnan-r-377737406",
                   href: PROFILE.linkedin,
                   external: true,
                   icon: (
@@ -1031,7 +1032,7 @@ function PortfolioPage() {
           <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55">
             <p>© {new Date().getFullYear()} {PROFILE.name} · Physiotherapist (BPT)</p>
             <div className="flex items-center gap-4">
-              <span>Thanjavur · Coimbatore · Chennai</span>
+              <span>Mannargudi, Thiruvarur</span>
               <a href="#top" className="font-semibold text-white/80 hover:text-white transition">
                 Back to top ↑
               </a>
