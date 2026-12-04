@@ -3,7 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import "@google/model-viewer";
 import { supabase } from "./lib/supabase";
 import AdminWorksManagement from "./pages/AdminWorksManagement";
-import vertebraeModel from "./assets/vertabrae.glb";
+import muscleFigureModel from "./assets/human-muscle-figure.glb";
 import whoCertPdf from "./assets/WHO certificate f965d5ee-b922-451a-ae98-14a27a1d346d.pdf";
 import cervicalSpineImg from "./assets/primephysio-cervical-spine.png";
 import generalFitnessImg from "./assets/physio-certificate-1.jpeg";
@@ -33,13 +33,13 @@ const PROFILE = {
 };
 
 const EXPERIENCE = [
-  { role: "Trainee Intern", org: "Meenakshi Multi-speciality Hospital", place: "Thanjavur", when: "Sep 2024" },
-  { role: "Trainee Intern", org: "Vinodagan Memorial Hospital", place: "Thanjavur", when: "Oct 2024" },
-  { role: "Trainee Intern", org: "Dr. Sankar's Ortho Clinic", place: "Thanjavur", when: "Nov 2024" },
-  { role: "Trainee Intern", org: "Sri Kamatchi Multi-speciality Hospital", place: "Thanjavur", when: "Dec 2024" },
-  { role: "Trainee Intern", org: "Shree Sivaa Hospital", place: "Coimbatore", when: "Apr 2026" },
-  { role: "Trainee Intern", org: "Pro Care Physiotherapy and Rehabilitation Center", place: "Coimbatore", when: "May 2026" },
-  { role: "Trainee Intern", org: "Omandurar Government Multi-Super Speciality Hospital", place: "Chennai", when: "Jul – Oct 2026" },
+  { role: "Trainee", org: "Meenakshi Multi-speciality Hospital", place: "Thanjavur", when: "Sep 2024" },
+  { role: "Trainee", org: "Vinodagan Memorial Hospital", place: "Thanjavur", when: "Oct 2024" },
+  { role: "Trainee", org: "Dr. Sankar's Ortho Clinic", place: "Thanjavur", when: "Nov 2024" },
+  { role: "Trainee", org: "Sri Kamatchi Multi-speciality Hospital", place: "Thanjavur", when: "Dec 2024" },
+  { role: "Intern", org: "Shree Sivaa Hospital", place: "Coimbatore", when: "Apr 2026" },
+  { role: "Intern", org: "Pro Care Physiotherapy and Rehabilitation Center", place: "Coimbatore", when: "May 2026" },
+  { role: "Intern", org: "Omandurar Government Multi-Super Speciality Hospital", place: "Chennai", when: "Jul – Oct 2026" },
 ];
 
 const SKILLS = [
@@ -411,17 +411,17 @@ function PortfolioPage() {
 
   useEffect(() => {
     const el = modelRef.current;
-    if (!el) return;
-    const applyBoneTint = () => {
-      const materials = el.model?.materials;
-      if (!materials) return;
-      for (const mat of materials) {
-        mat.pbrMetallicRoughness.setBaseColorFactor([0.92, 0.84, 0.62, 1]);
-      }
+    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = (now - start) / 1000;
+      const deg = Math.sin(t * 0.55) * 80;
+      el.cameraOrbit = `${deg.toFixed(2)}deg 80deg 95%`;
+      raf = requestAnimationFrame(tick);
     };
-    el.addEventListener("load", applyBoneTint);
-    if (el.loaded) applyBoneTint();
-    return () => el.removeEventListener("load", applyBoneTint);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   useEffect(() => {
@@ -461,7 +461,7 @@ function PortfolioPage() {
     <div className="bg-paper text-ink font-body antialiased overflow-x-hidden">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap');
-        :root{--ink:#0B2E3A;--teal:#0E8C8C;--mint:#DFF3EE;--paper:#F7FBFA;--coral:#F26B5B}
+        :root{--ink:#0C2340;--teal:#0EA5E9;--mint:#E0F2FE;--paper:#F5FAFF;--coral:#F26B5B}
         html{scroll-behavior:smooth}
         .font-display{font-family:'Fraunces',Georgia,serif;font-optical-sizing:auto}
         .font-body{font-family:'Figtree',system-ui,sans-serif}
@@ -480,10 +480,10 @@ function PortfolioPage() {
         @keyframes ping{0%,100%{transform:scale(1)}50%{transform:scale(1.8)}}
         .hero-in{opacity:0;transform:translateY(24px);animation:heroIn .9s cubic-bezier(.2,.7,.2,1) forwards}
         @keyframes heroIn{to{opacity:1;transform:none}}
-        .grid-bg{background-image:linear-gradient(rgba(14,140,140,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,140,140,.07) 1px,transparent 1px);background-size:36px 36px}
+        .grid-bg{background-image:linear-gradient(rgba(14,165,233,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,165,233,.07) 1px,transparent 1px);background-size:36px 36px}
         .modal-fade{animation:mfade .25s ease both}.modal-pop{animation:mpop .35s cubic-bezier(.2,.8,.2,1) both}
         @keyframes mfade{from{opacity:0}to{opacity:1}}@keyframes mpop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
-        .tl-line{background:linear-gradient(var(--teal),rgba(14,140,140,.1))}
+        .tl-line{background:linear-gradient(var(--teal),rgba(14,165,233,.1))}
         .glitter-card{position:relative;overflow:hidden}
         .glitter-card::after{content:"";position:absolute;inset:-40% -20%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.18) 50%,transparent 62%);transform:translateX(-65%);transition:transform .9s ease}
         .glitter-card:hover::after,.glitter-card.is-shining::after{transform:translateX(65%)}
@@ -558,7 +558,7 @@ function PortfolioPage() {
               I'm {PROFILE.name}, a physiotherapist who has trained across hospitals and rehabilitation centers in Tamil Nadu.
             </p>
             <div className="hero-in mt-8 flex flex-col sm:inline-grid sm:grid-cols-2 gap-3" style={{ animationDelay: ".55s" }}>
-              <a href="#contact" className="text-center rounded-xl bg-ink px-6 py-3 font-semibold text-white whitespace-nowrap transition hover:-translate-y-0.5 hover:shadow-lg">
+              <a href="#contact" className="text-center rounded-xl bg-teal px-6 py-3 font-semibold text-white whitespace-nowrap transition hover:-translate-y-0.5 hover:shadow-lg">
                 Get in touch
               </a>
               <a href="#experience" className="text-center rounded-xl border border-ink/20 px-6 py-3 font-semibold whitespace-nowrap transition hover:bg-mint">
@@ -569,22 +569,19 @@ function PortfolioPage() {
           <div className="hero-in relative h-[340px] sm:h-[420px] lg:h-[540px]" style={{ animationDelay: ".4s" }}>
             <div
               className="pointer-events-none absolute inset-4 rounded-full"
-              style={{ background: "radial-gradient(circle, rgba(14,140,140,0.22) 0%, rgba(14,140,140,0.06) 48%, transparent 72%)" }}
+              style={{ background: "radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(14,165,233,0.06) 48%, transparent 72%)" }}
               aria-hidden="true"
             />
             <model-viewer
               ref={modelRef}
-              src={vertebraeModel}
-              alt="3D vertebrae model"
-              auto-rotate
-              auto-rotate-delay="0"
-              rotation-per-second="20deg"
-              camera-orbit="0deg 78deg 75%"
-              field-of-view="22deg"
+              src={muscleFigureModel}
+              alt="3D human muscle figure"
+              camera-orbit="0deg 80deg 95%"
+              field-of-view="28deg"
               interaction-prompt="none"
               disable-zoom
               disable-pan
-              exposure="0.85"
+              exposure="1"
               shadow-intensity="0"
               aria-hidden="true"
               className="relative w-full h-full pointer-events-none select-none"
@@ -619,15 +616,15 @@ function PortfolioPage() {
           </div>
           <Reveal delay={100} className="md:mt-8">
             <p className="text-xl leading-relaxed text-ink/80">{PROFILE.objective}</p>
-            <dl className="mt-10 grid grid-cols-3 gap-4">
+            <dl className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {[
-                [EXPERIENCE.length, "clinical internships"],
+                [EXPERIENCE.length, "clinical rotations"],
                 [3, "cities"],
                 [CERTS.length, "courses & conferences"],
               ].map(([n, l]) => (
-                <div key={l} className="rounded-2xl bg-mint p-5">
-                  <dt className="font-display text-4xl font-semibold text-teal">{n}</dt>
-                  <dd className="mt-1 text-sm text-ink/70">{l}</dd>
+                <div key={l} className="rounded-2xl bg-mint p-4 sm:p-5 flex items-baseline justify-between gap-3 sm:block">
+                  <dt className="font-display text-3xl sm:text-4xl font-semibold text-teal">{n}</dt>
+                  <dd className="sm:mt-1 text-sm text-ink/70 text-right sm:text-left">{l}</dd>
                 </div>
               ))}
             </dl>
@@ -783,14 +780,14 @@ function PortfolioPage() {
       </section>
 
       {/* Research */}
-      <section id="research" className="py-24 bg-ink text-white">
+      <section id="research" className="py-24 bg-gradient-to-br from-[#075985] via-[#0369A1] to-[#0284C7] text-white">
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[.8fr_1.2fr] gap-12 items-center">
           <Reveal>
             <h2 className="font-display text-4xl sm:text-5xl leading-tight">Research project</h2>
             <p className="mt-4 text-white/70 text-lg">Studied during my Bachelor of Physiotherapy.</p>
           </Reveal>
           <Reveal delay={120}>
-            <div className="rounded-3xl bg-white/5 ring-1 ring-white/15 p-8">
+            <div className="rounded-3xl bg-white/10 ring-1 ring-white/20 p-8 backdrop-blur-sm">
               <h3 className="font-display text-2xl sm:text-3xl leading-snug">
                 Effect of McKenzie extension exercise along with Williams flexion exercise to improve the thoracolumbar mobility among college students
               </h3>
@@ -931,10 +928,10 @@ function PortfolioPage() {
       </section>
 
       {/* Footer & Contact */}
-      <footer id="contact" className="relative overflow-hidden bg-ink text-white">
+      <footer id="contact" className="relative overflow-hidden bg-gradient-to-br from-[#075985] via-[#0369A1] to-[#0284C7] text-white">
         <div
           className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full opacity-60"
-          style={{ background: "radial-gradient(circle, rgba(14,140,140,0.28) 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(14,165,233,0.28) 0%, transparent 70%)" }}
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-10">
@@ -1008,16 +1005,16 @@ function PortfolioPage() {
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
-                  className="group flex items-start gap-3.5 rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10 hover:ring-teal/60"
+                  className="group flex items-start gap-3.5 rounded-2xl bg-white/10 ring-1 ring-white/20 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/15 hover:ring-white/40"
                 >
-                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-teal/20 text-[#7CE0D3] transition-colors group-hover:bg-teal group-hover:text-white">
+                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-white/15 text-[#BAE6FD] transition-colors group-hover:bg-white group-hover:text-[#0369A1]">
                     {icon}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs uppercase tracking-wider text-white/55 flex items-center gap-1">
                       {l}
                       {external && (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#7CE0D3]">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#BAE6FD]">
                           <path d="M14 4h6v6M20 4l-9 9" />
                         </svg>
                       )}
