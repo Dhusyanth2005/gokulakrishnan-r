@@ -47,6 +47,12 @@ export default function AdminWorksManagement() {
     setTimeout(() => setStatusMsg(""), 3500);
   };
 
+  useEffect(() => {
+    if (!errorMsg) return;
+    const t = setTimeout(() => setErrorMsg(""), 5000);
+    return () => clearTimeout(t);
+  }, [errorMsg]);
+
   const fetchAll = useCallback(async () => {
     if (!supabase || !isUnlocked) return;
     setLoading(true);
@@ -280,18 +286,6 @@ export default function AdminWorksManagement() {
           </div>
         )}
 
-        {errorMsg && (
-          <div className="mb-6 rounded-2xl border border-[#F26B5B]/40 bg-[#F26B5B]/10 px-4 py-3 text-sm font-medium text-[#0C2340]">
-            {errorMsg}
-          </div>
-        )}
-
-        {statusMsg && (
-          <div className="mb-6 rounded-2xl border border-[#0EA5E9]/30 bg-[#E0F2FE] px-4 py-3 text-sm font-semibold text-[#0EA5E9]">
-            {statusMsg}
-          </div>
-        )}
-
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
           <div className="inline-flex rounded-2xl border border-[#0C2340]/10 bg-white p-1">
             <button
@@ -453,6 +447,31 @@ export default function AdminWorksManagement() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {(statusMsg || errorMsg) && (
+        <div className="fixed bottom-5 right-5 z-[60] flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2.5" role="status" aria-live="polite">
+          {errorMsg && (
+            <div className="flex items-start gap-3 rounded-2xl border border-[#F26B5B]/40 bg-white px-4 py-3.5 text-sm font-medium text-[#0C2340] shadow-xl">
+              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#F26B5B]/15 text-[#c94536]">!</span>
+              <p className="flex-1 leading-snug">{errorMsg}</p>
+              <button type="button" onClick={() => setErrorMsg("")} aria-label="Dismiss error" className="shrink-0 text-[#0C2340]/50 hover:text-[#0C2340]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+          )}
+          {statusMsg && (
+            <div className="flex items-center gap-3 rounded-2xl border border-[#0EA5E9]/30 bg-[#0C2340] px-4 py-3.5 text-sm font-semibold text-white shadow-xl">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0EA5E9] text-white">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+              </span>
+              <p className="flex-1 leading-snug">{statusMsg}</p>
+              <button type="button" onClick={() => setStatusMsg("")} aria-label="Dismiss notification" className="shrink-0 text-white/60 hover:text-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

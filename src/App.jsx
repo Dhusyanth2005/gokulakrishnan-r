@@ -588,7 +588,7 @@ function PortfolioPage() {
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-center">
           <div>
             <p className="hero-in inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-teal" style={{ animationDelay: ".1s" }}>
-              <span className="w-2 h-2 rounded-full bg-coral pulse-dot" /> Bachelor of Physiotherapy · Open to roles
+              <span className="w-2 h-2 rounded-full bg-teal pulse-dot" /> Bachelor of Physiotherapy · Open to roles
             </p>
             <h1 className="hero-in font-display mt-6 text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05]" style={{ animationDelay: ".25s" }}>
               Helping people move well, <span className="text-teal">one session at a time.</span>
