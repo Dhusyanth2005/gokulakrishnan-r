@@ -119,28 +119,67 @@ function CertModal({ cert, onClose }) {
   }, [onClose]);
   const src = cert.file;
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center p-4 modal-fade" role="dialog" aria-modal="true" aria-label={cert.t}>
+    <div className="fixed inset-0 z-[100] grid place-items-center p-2.5 sm:p-4 modal-fade" role="dialog" aria-modal="true" aria-label={cert.t}>
       <button className="absolute inset-0 bg-ink/70 backdrop-blur-sm cursor-default" aria-label="Close certificate" onClick={onClose} />
-      <div className="relative modal-pop w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-4 p-5 border-b border-ink/10">
-          <div className="min-w-0">
-            <p className="font-display text-lg font-semibold leading-snug">{cert.t}</p>
-            <p className="text-sm text-ink/60">{cert.by}</p>
+      <div className="relative modal-pop w-full max-w-4xl max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-white shadow-2xl overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 p-4 sm:p-5 border-b border-ink/10">
+          <div className="flex items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <p className="font-display text-base sm:text-lg font-semibold leading-snug">{cert.t}</p>
+              <p className="mt-0.5 text-xs sm:text-sm text-ink/60">{cert.by}</p>
+            </div>
+            <button onClick={onClose} aria-label="Close" className="sm:hidden shrink-0 grid place-items-center w-9 h-9 rounded-full bg-mint/60 hover:bg-mint">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <a href={src} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2 text-sm font-semibold text-teal hover:bg-mint">
+            <a
+              href={src}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full sm:w-auto text-center rounded-xl bg-mint/70 sm:bg-transparent px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal hover:bg-mint transition"
+            >
               Open in new tab
             </a>
-            <button onClick={onClose} aria-label="Close" className="grid place-items-center w-10 h-10 rounded-full hover:bg-mint">
+            <button onClick={onClose} aria-label="Close" className="hidden sm:grid place-items-center w-10 h-10 rounded-full hover:bg-mint">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-auto bg-mint/40 p-3 sm:p-5">
+        <div className="flex-1 overflow-auto bg-mint/40 p-2.5 sm:p-5">
           {cert.type === "pdf" ? (
-            <iframe src={src} title={cert.t} className="w-full h-[70vh] rounded-xl bg-white" />
+            <>
+              <iframe src={src} title={cert.t} className="hidden sm:block w-full h-[70vh] rounded-xl bg-white" />
+              <div className="sm:hidden flex flex-col items-center justify-center text-center rounded-2xl bg-white p-6 py-10 shadow-sm">
+                <span className="grid place-items-center w-14 h-14 rounded-2xl bg-mint text-teal">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </span>
+                <p className="mt-4 font-display text-lg font-semibold text-ink">PDF Certificate</p>
+                <p className="mt-1 text-xs text-ink/65">Tap below to view or download this PDF on your phone.</p>
+                <div className="mt-5 flex w-full flex-col gap-2.5">
+                  <a
+                    href={src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full rounded-xl bg-teal py-2.5 text-sm font-semibold text-white"
+                  >
+                    View PDF
+                  </a>
+                  <a
+                    href={src}
+                    download
+                    className="w-full rounded-xl border border-ink/15 py-2.5 text-sm font-semibold text-ink"
+                  >
+                    Download PDF
+                  </a>
+                </div>
+              </div>
+            </>
           ) : (
-            <img src={src} alt={`Certificate: ${cert.t}`} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-xl shadow" />
+            <img src={src} alt={`Certificate: ${cert.t}`} className="mx-auto max-h-[72dvh] w-auto max-w-full rounded-xl shadow" />
           )}
         </div>
       </div>
