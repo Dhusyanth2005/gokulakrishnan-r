@@ -82,6 +82,9 @@ const DepthCarousel = ({
     if (!n) return;
     const dir = cfg.tiltDirection === 'left' ? -1 : 1;
     const sc = scaleRef.current;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const maxVis = isMobile ? Math.min(cfg.visibleCards, 1.5) : cfg.visibleCards;
+    const effectiveBlur = isMobile ? 0 : cfg.blur;
 
     for (let i = 0; i < n; i++) {
       const el = cardRefs.current[i];
@@ -95,7 +98,7 @@ const DepthCarousel = ({
 
       const back = Math.max(0, d);
       const az = Math.abs(d);
-      const shown = az <= cfg.visibleCards + 0.5;
+      const shown = az <= maxVis + 0.5;
 
       const tz = -cfg.depth * d;
       const tx = dir * cfg.spread * d;
@@ -104,13 +107,17 @@ const DepthCarousel = ({
       let opacity = d < 0 ? Math.max(0, 1 + d) : 1;
       if (!shown) opacity = 0;
 
-      const brightness = Math.max(0.15, 1 - back * cfg.falloff);
-      const blurPx = cfg.blur > 0 ? Math.min(cfg.blur, (back / Math.max(1, cfg.visibleCards)) * cfg.blur) : 0;
       const zi = Math.round(2000 - d * 20);
 
-      el.style.transform = `translate(-50%, -50%) scale(${sc}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
+      el.style.transform = `translate3d(-50%, -50%, 0) scale(${sc}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
       el.style.opacity = opacity.toFixed(3);
-      el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+      if (effectiveBlur > 0) {
+        const brightness = Math.max(0.15, 1 - back * cfg.falloff);
+        const blurPx = Math.min(effectiveBlur, (back / Math.max(1, cfg.visibleCards)) * effectiveBlur);
+        el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+      } else if (el.style.filter) {
+        el.style.filter = 'none';
+      }
       el.style.zIndex = String(zi);
       el.style.pointerEvents = shown && opacity > 0.05 ? 'auto' : 'none';
 
