@@ -1,0 +1,655 @@
+import { useEffect, useRef, useState } from "react";
+import "@google/model-viewer";
+import vertebraeModel from "./assets/vertabrae.glb";
+import whoCertPdf from "./assets/WHO certificate f965d5ee-b922-451a-ae98-14a27a1d346d.pdf";
+import cervicalSpineImg from "./assets/primephysio-cervical-spine.png";
+import generalFitnessImg from "./assets/physio-certificate-1.jpeg";
+import supplementsWorkshopImg from "./assets/anticlock-supplements-workshop.jpeg";
+import cardiacRehabImg from "./assets/physio-certificate-3.jpeg";
+import aboutPhoto from "./assets/gokulakrishnan-about.jpg";
+import skillAssessmentIcon from "./assets/skills/skill-assessment.png";
+import skillTreatmentIcon from "./assets/skills/skill-treatment.png";
+import skillEvidenceIcon from "./assets/skills/skill-evidence.png";
+import skillEducationIcon from "./assets/skills/skill-education.png";
+import skillProblemSolvingIcon from "./assets/skills/skill-problem-solving.png";
+import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
+import glitterTexture from "./assets/glitter-texture.svg";
+
+/* ---------- Content (from Gokulakrishnan_R_CV) ---------- */
+const PROFILE = {
+  name: "Gokulakrishnan R",
+  role: "Physiotherapist",
+  phone: "+91 9942832886",
+  email: "krishnankinetic@gmail.com",
+  linkedin: "https://www.linkedin.com/in/gokulakrishnan-r-377737406",
+  objective:
+    "I want to work in a progressive healthcare organization where I can apply my physiotherapy knowledge, clinical skills and evidence-based practice to improve patient outcomes, while continuing to build my professional competence.",
+};
+
+const EXPERIENCE = [
+  { role: "Trainee Intern", org: "Meenakshi Multi-speciality Hospital", place: "Thanjavur", when: "Sep 2024" },
+  { role: "Trainee Intern", org: "Vinodagan Memorial Hospital", place: "Thanjavur", when: "Oct 2024" },
+  { role: "Trainee Intern", org: "Dr. Sankar's Ortho Clinic", place: "Thanjavur", when: "Nov 2024" },
+  { role: "Trainee Intern", org: "Sri Kamatchi Multi-speciality Hospital", place: "Thanjavur", when: "Dec 2024" },
+  { role: "Trainee Intern", org: "Shree Sivaa Hospital", place: "Coimbatore", when: "Apr 2026" },
+  { role: "Trainee Intern", org: "Pro Care Physiotherapy and Rehabilitation Center", place: "Coimbatore", when: "May 2026" },
+  { role: "Trainee Intern", org: "Omandurar Government Multi-Super Speciality Hospital", place: "Chennai", when: "Jul – Oct 2026" },
+];
+
+const SKILLS = [
+  {
+    t: "Patient assessment & clinical examination",
+    d: "Structured history, movement and posture screening, joint range-of-motion and muscle strength testing to pinpoint the root cause of pain or functional limitation.",
+    icon: skillAssessmentIcon,
+    rgb: "34, 199, 232",
+    bg1: "#07222B",
+    bg2: "#0D3744",
+  },
+  {
+    t: "Treatment planning & application",
+    d: "Goal-based rehabilitation plans built around the patient's clinical findings—combining therapeutic exercise, manual mobilization, and functional training for steady recovery.",
+    icon: skillTreatmentIcon,
+    rgb: "242, 111, 41",
+    bg1: "#2B1308",
+    bg2: "#421E0E",
+  },
+  {
+    t: "Evidence-based practice",
+    d: "Choosing clinical techniques, exercise progressions, and outcome measures that current physiotherapy research supports rather than relying on routine alone.",
+    icon: skillEvidenceIcon,
+    rgb: "56, 189, 248",
+    bg1: "#091E32",
+    bg2: "#102F4C",
+  },
+  {
+    t: "Patient education & counseling",
+    d: "Explaining the 'why' behind every movement, posture cue, and precaution in clear everyday language so patients stay confident and home exercise actually happens.",
+    icon: skillEducationIcon,
+    rgb: "14, 165, 233",
+    bg1: "#08262B",
+    bg2: "#0E3C42",
+  },
+  {
+    t: "Problem-solving",
+    d: "Re-evaluating symptoms session by session and adapting load, technique, or progression promptly whenever a patient's response or recovery pace changes.",
+    icon: skillProblemSolvingIcon,
+    rgb: "245, 184, 46",
+    bg1: "#271D07",
+    bg2: "#3C2D0C",
+  },
+  {
+    t: "Teamwork",
+    d: "Working closely alongside doctors, nurses, and fellow physiotherapists across wards and outpatient clinics to coordinate safe, seamless patient care.",
+    icon: skillTeamworkIcon,
+    rgb: "234, 179, 8",
+    bg1: "#1F1D08",
+    bg2: "#322E0D",
+  },
+];
+
+const CERTS = [
+  { t: "Basic Emergency Care", by: "World Health Organization (WHO Academy)", when: "Oct 2026", file: whoCertPdf, type: "pdf" },
+  { t: "Dietary Supplements & Evidence-Based Science and Wearable Technology & Data Tracking", by: "AntiClock Sports Health & Fitness Academy · Workshop", when: "22 Nov 2026", file: supplementsWorkshopImg, type: "image" },
+  { t: "Certificate in General Fitness Training", by: "AntiClock Sports Health & Fitness · A+ grade", when: "Nov 2026", file: generalFitnessImg, type: "image" },
+  { t: 'Cervical Spine Myelopathy "Small Wins Approach"', by: "PRIMEPHYSIO Training UK · 8 CPD hours", when: "Sep 2026", file: cervicalSpineImg, type: "image" },
+  { t: "Healing Beyond the Heart: The Transformative Impact of Cardiac Rehabilitation", by: "Academy of Government Physiotherapy Professionals · Webinar", when: "15 Aug 2026", file: cardiacRehabImg, type: "image" },
+  { t: "National Physiotherapy Conference: to keep body and mind in dynamic state", by: "saaarcs-forum", when: "2025" },
+  { t: "Physiotherapy Frontier: Insights and Innovations", by: "Tamil Nadu Government Physiotherapist Association · World Physiotherapy Day", when: "2025" },
+  { t: "Workshop on Ergonomics: Pain Free Work Spaces, Role of Professionals", by: "Workshop", when: "Jun 2025" },
+  { t: "Customer Care Management", by: "Meenakshi Hospital", when: "Sep 2024" },
+  { t: "International Physiotherapy Conference Physiotroops 2k23", by: "Christian College of Physiotherapy, Colachel", when: "2023" },
+];
+
+function CertModal({ cert, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  const src = cert.file;
+  return (
+    <div className="fixed inset-0 z-[100] grid place-items-center p-4 modal-fade" role="dialog" aria-modal="true" aria-label={cert.t}>
+      <button className="absolute inset-0 bg-ink/70 backdrop-blur-sm cursor-default" aria-label="Close certificate" onClick={onClose} />
+      <div className="relative modal-pop w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-4 p-5 border-b border-ink/10">
+          <div className="min-w-0">
+            <p className="font-display text-lg font-semibold leading-snug">{cert.t}</p>
+            <p className="text-sm text-ink/60">{cert.by}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <a href={src} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2 text-sm font-semibold text-teal hover:bg-mint">
+              Open in new tab
+            </a>
+            <button onClick={onClose} aria-label="Close" className="grid place-items-center w-10 h-10 rounded-full hover:bg-mint">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-auto bg-mint/40 p-3 sm:p-5">
+          {cert.type === "pdf" ? (
+            <iframe src={src} title={cert.t} className="w-full h-[70vh] rounded-xl bg-white" />
+          ) : (
+            <img src={src} alt={`Certificate: ${cert.t}`} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-xl shadow" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const NAV = [
+  ["about", "About"],
+  ["experience", "Experience"],
+  ["skills", "Skills"],
+  ["research", "Research"],
+  ["learning", "Learning"],
+  ["contact", "Contact"],
+];
+
+/* ---------- Helpers ---------- */
+function useReveal() {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) return setShown(true);
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && (setShown(true), io.disconnect()),
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, shown];
+}
+
+function Reveal({ children, delay = 0, className = "" }) {
+  const [ref, shown] = useReveal();
+  return (
+    <div
+      ref={ref}
+      className={`reveal ${shown ? "reveal-in" : ""} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function SectionHead({ title, note }) {
+  return (
+    <Reveal className="mb-12 max-w-2xl">
+      <h2 className="font-display text-4xl sm:text-5xl text-ink leading-tight">{title}</h2>
+      {note && <p className="mt-4 text-lg text-ink/70 leading-relaxed">{note}</p>}
+    </Reveal>
+  );
+}
+
+/* ---------- Hero visuals ---------- */
+function Pulse() {
+  return (
+    <svg viewBox="0 0 800 120" className="w-full h-24 sm:h-28" aria-hidden="true" preserveAspectRatio="none">
+      <path
+        className="ecg"
+        d="M0 60 H180 L205 60 L225 20 L250 100 L272 6 L295 60 H430 L450 60 L468 38 L486 60 H620 L640 60 L660 24 L682 96 L702 60 H800"
+        fill="none"
+        stroke="#F26B5B"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/* ---------- Page ---------- */
+export default function App() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
+  const [cert, setCert] = useState(null);
+  const modelRef = useRef(null);
+
+  useEffect(() => {
+    const el = modelRef.current;
+    if (!el) return;
+    const applyBoneTint = () => {
+      const materials = el.model?.materials;
+      if (!materials) return;
+      for (const mat of materials) {
+        mat.pbrMetallicRoughness.setBaseColorFactor([0.92, 0.84, 0.62, 1]);
+      }
+    };
+    el.addEventListener("load", applyBoneTint);
+    if (el.loaded) applyBoneTint();
+    return () => el.removeEventListener("load", applyBoneTint);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const els = NAV.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none), (max-width: 767px)");
+    if (!mq.matches || !("IntersectionObserver" in window)) return;
+    const cards = Array.from(document.querySelectorAll(".glitter-card"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          e.target.classList.toggle("is-shining", e.isIntersecting);
+        });
+      },
+      { threshold: 0.45, rootMargin: "-10% 0px -10% 0px" }
+    );
+    cards.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div className="bg-paper text-ink font-body antialiased overflow-x-hidden">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap');
+        :root{--ink:#0B2E3A;--teal:#0E8C8C;--mint:#DFF3EE;--paper:#F7FBFA;--coral:#F26B5B}
+        html{scroll-behavior:smooth}
+        .font-display{font-family:'Fraunces',Georgia,serif;font-optical-sizing:auto}
+        .font-body{font-family:'Figtree',system-ui,sans-serif}
+        .bg-paper{background:var(--paper)} .text-ink{color:var(--ink)} .bg-ink{background:var(--ink)}
+        .text-teal{color:var(--teal)} .bg-teal{background:var(--teal)} .bg-mint{background:var(--mint)}
+        .text-coral{color:var(--coral)} .bg-coral{background:var(--coral)} .border-teal{border-color:var(--teal)}
+        .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+        .reveal-in{opacity:1;transform:none}
+        .ecg{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s .3s cubic-bezier(.4,0,.2,1) forwards,beat 3.2s 3s ease-in-out infinite}
+        @keyframes draw{to{stroke-dashoffset:0}}
+        @keyframes beat{0%,100%{opacity:1}50%{opacity:.55}}
+        .vertebra{animation:sway 5s ease-in-out infinite alternate}
+        @keyframes sway{from{transform:rotate(-3deg) translateX(-3px)}to{transform:rotate(3deg) translateX(3px)}}
+        .pulse-dot{animation:ping 1.8s ease-in-out infinite}
+        @keyframes ping{0%,100%{transform:scale(1)}50%{transform:scale(1.8)}}
+        .hero-in{opacity:0;transform:translateY(24px);animation:heroIn .9s cubic-bezier(.2,.7,.2,1) forwards}
+        @keyframes heroIn{to{opacity:1;transform:none}}
+        .grid-bg{background-image:linear-gradient(rgba(14,140,140,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,140,140,.07) 1px,transparent 1px);background-size:36px 36px}
+        .modal-fade{animation:mfade .25s ease both}.modal-pop{animation:mpop .35s cubic-bezier(.2,.8,.2,1) both}
+        @keyframes mfade{from{opacity:0}to{opacity:1}}@keyframes mpop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+        .tl-line{background:linear-gradient(var(--teal),rgba(14,140,140,.1))}
+        .glitter-card{position:relative;overflow:hidden}
+        .glitter-card::after{content:"";position:absolute;inset:-40% -20%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.18) 50%,transparent 62%);transform:translateX(-65%);transition:transform .9s ease}
+        .glitter-card:hover::after,.glitter-card.is-shining::after{transform:translateX(65%)}
+        a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:8px}
+        @media (prefers-reduced-motion:reduce){
+          html{scroll-behavior:auto}
+          .reveal,.hero-in{opacity:1;transform:none;animation:none;transition:none}
+          .ecg{animation:none;stroke-dashoffset:0}.vertebra,.pulse-dot,.modal-fade,.modal-pop{animation:none}
+        }
+      `}</style>
+
+      {/* Header */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          scrolled ? "bg-paper/85 backdrop-blur-md shadow-[0_1px_0_rgba(11,46,58,.08)]" : ""
+        }`}
+      >
+        <nav className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
+          <a href="#top" className="flex items-center gap-2 font-display text-lg font-semibold">
+            <span className="grid place-items-center w-8 h-8 rounded-lg bg-teal text-white text-sm">GK</span>
+            {PROFILE.name}
+          </a>
+          <ul className="hidden md:flex items-center gap-1">
+            {NAV.map(([id, label]) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    active === id ? "bg-mint text-teal" : "text-ink/70 hover:text-ink"
+                  }`}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button
+            className="md:hidden p-2 rounded-lg"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </nav>
+        {open && (
+          <ul className="md:hidden bg-paper border-t border-ink/10 px-5 py-3">
+            {NAV.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`} onClick={() => setOpen(false)} className="block py-3 font-medium">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
+
+      {/* Hero */}
+      <section id="top" className="relative pt-24 pb-10 grid-bg">
+        <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-center">
+          <div>
+            <p className="hero-in inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-teal" style={{ animationDelay: ".1s" }}>
+              <span className="w-2 h-2 rounded-full bg-coral pulse-dot" /> Bachelor of Physiotherapy · Open to roles
+            </p>
+            <h1 className="hero-in font-display mt-6 text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05]" style={{ animationDelay: ".25s" }}>
+              Helping people move well, <span className="text-teal">one session at a time.</span>
+            </h1>
+            <p className="hero-in mt-6 max-w-xl text-lg text-ink/70 leading-relaxed" style={{ animationDelay: ".4s" }}>
+              I'm {PROFILE.name}, a physiotherapist who has trained across hospitals and rehabilitation centers in Thanjavur, Coimbatore and Chennai.
+            </p>
+            <div className="hero-in mt-8 flex flex-col sm:inline-grid sm:grid-cols-2 gap-3" style={{ animationDelay: ".55s" }}>
+              <a href="#contact" className="text-center rounded-xl bg-ink px-6 py-3 font-semibold text-white whitespace-nowrap transition hover:-translate-y-0.5 hover:shadow-lg">
+                Get in touch
+              </a>
+              <a href="#experience" className="text-center rounded-xl border border-ink/20 px-6 py-3 font-semibold whitespace-nowrap transition hover:bg-mint">
+                View experience
+              </a>
+            </div>
+          </div>
+          <div className="hero-in relative h-[340px] sm:h-[420px] lg:h-[540px]" style={{ animationDelay: ".4s" }}>
+            <div
+              className="pointer-events-none absolute inset-4 rounded-full"
+              style={{ background: "radial-gradient(circle, rgba(14,140,140,0.22) 0%, rgba(14,140,140,0.06) 48%, transparent 72%)" }}
+              aria-hidden="true"
+            />
+            <model-viewer
+              ref={modelRef}
+              src={vertebraeModel}
+              alt="3D vertebrae model"
+              auto-rotate
+              auto-rotate-delay="0"
+              rotation-per-second="20deg"
+              camera-orbit="0deg 78deg 75%"
+              field-of-view="22deg"
+              interaction-prompt="none"
+              disable-zoom
+              disable-pan
+              exposure="0.85"
+              shadow-intensity="0"
+              aria-hidden="true"
+              className="relative w-full h-full pointer-events-none select-none"
+              style={{
+                backgroundColor: "transparent",
+                border: "none",
+                outline: "none",
+                filter: "drop-shadow(0 14px 28px rgba(11, 46, 58, 0.24))",
+              }}
+            />
+          </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-5 mt-10">
+          <Pulse />
+        </div>
+      </section>
+
+      {/* About */}
+      <section id="about" className="py-24">
+        <div className="mx-auto max-w-6xl px-5 grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <SectionHead title="About me" />
+            <Reveal delay={60}>
+              <div className="overflow-hidden rounded-3xl border border-ink/10 bg-mint/40 shadow-sm max-w-sm">
+                <img
+                  src={aboutPhoto}
+                  alt={`${PROFILE.name}, Physiotherapist`}
+                  className="w-full h-auto object-cover object-top"
+                />
+              </div>
+            </Reveal>
+          </div>
+          <Reveal delay={100} className="md:mt-8">
+            <p className="text-xl leading-relaxed text-ink/80">{PROFILE.objective}</p>
+            <dl className="mt-10 grid grid-cols-3 gap-4">
+              {[
+                [EXPERIENCE.length, "clinical internships"],
+                [3, "cities"],
+                [CERTS.length, "courses & conferences"],
+              ].map(([n, l]) => (
+                <div key={l} className="rounded-2xl bg-mint p-5">
+                  <dt className="font-display text-4xl font-semibold text-teal">{n}</dt>
+                  <dd className="mt-1 text-sm text-ink/70">{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-5">
+              <p className="font-semibold">Sir Issac Newton College of Physiotherapy</p>
+              <p className="text-ink/70">Bachelor of Physiotherapy (BPT) · Nagapattinam · 2021 – 2025</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Experience */}
+      <section id="experience" className="py-24 bg-mint/50">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionHead title="Clinical experience" note="Rotations across general hospitals, an orthopaedic clinic and a government super-speciality hospital." />
+          <ol className="relative ml-3 sm:ml-4 pl-8 sm:pl-10">
+            <span className="tl-line absolute left-0 top-2 bottom-2 w-0.5" aria-hidden="true" />
+            {EXPERIENCE.map((e, i) => (
+              <li key={e.org} className="relative pb-8 last:pb-0">
+                <span className="absolute -left-[41px] sm:-left-[49px] top-5 w-4 h-4 rounded-full bg-paper border-4 border-teal" aria-hidden="true" />
+                <Reveal delay={i * 40}>
+                  <div className="group rounded-2xl bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <p className="font-display text-xl font-semibold">{e.org}</p>
+                      <p className="text-ink/70">{e.role} · {e.place}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-mint px-3 py-1 text-sm font-semibold text-teal">{e.when}</span>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Skills */}
+      <section id="skills" className="py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionHead title="What I bring to the clinic" />
+          <div className="flex flex-col gap-6">
+            {SKILLS.map((s, i) => (
+              <Reveal key={s.t} delay={i * 70}>
+                <div
+                  className="glitter-card group w-full flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 rounded-3xl p-6 sm:p-8 text-white transition duration-300 hover:-translate-y-0.5 hover:shadow-2xl"
+                  style={{
+                    background: `radial-gradient(circle at 12% 20%, rgba(${s.rgb}, 0.24), transparent 55%), radial-gradient(circle at 88% 85%, rgba(${s.rgb}, 0.16), transparent 50%), linear-gradient(135deg, ${s.bg1} 0%, ${s.bg2} 100%)`,
+                    border: `1px solid rgba(${s.rgb}, 0.35)`,
+                    boxShadow: `0 12px 32px -12px rgba(${s.rgb}, 0.35)`,
+                  }}
+                >
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-95 mix-blend-screen"
+                    style={{ backgroundImage: `url(${glitterTexture})`, backgroundSize: "240px 240px" }}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-50 mix-blend-screen"
+                    style={{ backgroundImage: `url(${glitterTexture})`, backgroundSize: "173px 173px", backgroundPosition: "67px 91px" }}
+                    aria-hidden="true"
+                  />
+                  <div className="relative z-10 shrink-0 grid place-items-center w-20 h-20 sm:w-24 sm:h-24 transition duration-300 group-hover:scale-105">
+                    <img
+                      src={s.icon}
+                      alt={s.t}
+                      className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+                    />
+                  </div>
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white">{s.t}</h3>
+                    <p className="mt-2 text-base sm:text-lg text-white/80 leading-relaxed">{s.d}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Research */}
+      <section id="research" className="py-24 bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[.8fr_1.2fr] gap-12 items-center">
+          <Reveal>
+            <h2 className="font-display text-4xl sm:text-5xl leading-tight">Research project</h2>
+            <p className="mt-4 text-white/70 text-lg">Studied during my BPT.</p>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="rounded-3xl bg-white/5 ring-1 ring-white/15 p-8">
+              <h3 className="font-display text-2xl sm:text-3xl leading-snug">
+                Effect of McKenzie extension exercise along with Williams flexion exercise to improve the thoracolumbar mobility among college students
+              </h3>
+              <p className="mt-5 text-white/75 leading-relaxed">
+                Studied and evaluated how McKenzie extension exercise combined with Williams flexion exercise affects thoracolumbar mobility among college students.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["McKenzie extension", "Williams flexion", "Thoracolumbar mobility"].map((t) => (
+                  <span key={t} className="rounded-full bg-white/10 px-3 py-1 text-sm">{t}</span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Learning */}
+      <section id="learning" className="py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionHead title="Courses, workshops & conferences" note="Continuing education across emergency care, spine, cardiac rehabilitation, fitness training and ergonomics. Use the link icon to view a certificate." />
+          <div className="grid md:grid-cols-2 gap-4">
+            {CERTS.map((c, i) => (
+              <Reveal key={c.t} delay={(i % 2) * 80}>
+                <div className="h-full flex gap-4 rounded-2xl border border-ink/10 bg-white p-5 transition duration-300 hover:shadow-lg hover:-translate-y-0.5">
+                  <span className="mt-1 grid place-items-center w-9 h-9 shrink-0 rounded-full bg-teal text-white">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug">{c.t}</p>
+                    <p className="mt-1 text-sm text-ink/70">{c.by}</p>
+                    <p className="mt-2 text-sm font-semibold text-teal">{c.when}</p>
+                  </div>
+                  {c.file && (
+                    <button
+                      onClick={() => setCert(c)}
+                      title="View certificate"
+                      aria-label={`View certificate: ${c.t}`}
+                      className="ml-auto self-start shrink-0 grid place-items-center w-10 h-10 rounded-full bg-mint text-teal transition hover:bg-teal hover:text-white hover:scale-110"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="py-24 bg-mint/50">
+        <div className="mx-auto max-w-4xl px-5 text-center">
+          <Reveal>
+            <h2 className="font-display text-4xl sm:text-5xl leading-tight">Looking for a physiotherapist to join your team?</h2>
+            <p className="mt-4 text-lg text-ink/70">Call, email or message me on LinkedIn. I'd be glad to talk.</p>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="mt-10 grid sm:grid-cols-3 gap-4 text-left">
+              {[
+                {
+                  l: "Phone",
+                  v: PROFILE.phone,
+                  href: `tel:${PROFILE.phone.replace(/\s/g, "")}`,
+                  icon: (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                  ),
+                },
+                {
+                  l: "Email",
+                  v: PROFILE.email,
+                  href: `mailto:${PROFILE.email}`,
+                  icon: (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  ),
+                },
+                {
+                  l: "LinkedIn",
+                  v: "gokulakrishnan-r",
+                  href: PROFILE.linkedin,
+                  external: true,
+                  icon: (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                  ),
+                },
+              ].map(({ l, v, href, external, icon }) => (
+                <a
+                  key={l}
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  className="group flex items-start gap-3.5 rounded-2xl bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-mint text-teal transition-colors group-hover:bg-teal group-hover:text-white">
+                    {icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-ink/60 flex items-center gap-1">
+                      {l}
+                      {external && (
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-teal">
+                          <path d="M14 4h6v6M20 4l-9 9" />
+                        </svg>
+                      )}
+                    </p>
+                    <p className="mt-1 font-semibold break-all">{v}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {cert && <CertModal cert={cert} onClose={() => setCert(null)} />}
+
+      <footer className="bg-ink text-white/70 py-8 text-center text-sm">
+        © {new Date().getFullYear()} {PROFILE.name} · Physiotherapist
+      </footer>
+    </div>
+  );
+}
