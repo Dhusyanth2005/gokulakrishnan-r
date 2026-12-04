@@ -14,6 +14,7 @@ import skillEducationIcon from "./assets/skills/skill-education.png";
 import skillProblemSolvingIcon from "./assets/skills/skill-problem-solving.png";
 import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
 import glitterTexture from "./assets/glitter-texture.svg";
+import ReviewCarousel from "./components/ReviewCarousel";
 
 /* ---------- Content (from Gokulakrishnan_R_CV) ---------- */
 const PROFILE = {
@@ -100,6 +101,45 @@ const CERTS = [
   { t: "International Physiotherapy Conference Physiotroops 2k23", by: "Christian College of Physiotherapy, Colachel", when: "2023" },
 ];
 
+const REVIEWS = [
+  {
+    name: "Dr. Karthikeyan S.",
+    role: "Senior Physiotherapist · Orthopaedic Rotation",
+    quote:
+      "Gokulakrishnan approaches every patient with patience and structured clinical reasoning. His post-operative knee and spine exercise progressions are thorough and easy to follow.",
+  },
+  {
+    name: "Meenakshi R.",
+    role: "Outpatient Rehab Patient · Coimbatore",
+    quote:
+      "He always explained why each stretch and exercise mattered. Within weeks, my neck stiffness reduced significantly and I felt confident continuing on my own.",
+  },
+  {
+    name: "Anitha V.",
+    role: "Fellow Trainee Intern · Multi-Speciality Ward",
+    quote:
+      "Dependable, calm under busy ward schedules, and always ready to help the team. He listens carefully to patient feedback and adjusts plans thoughtfully.",
+  },
+  {
+    name: "Suresh Babu M.",
+    role: "Post-Stroke Rehab Patient · Thanjavur",
+    quote:
+      "His patience during my gait and balance training made a huge difference. Step by step, he helped me regain confidence walking independently at home.",
+  },
+  {
+    name: "Dr. Priya N.",
+    role: "Clinical Supervisor · Super-Speciality ICU",
+    quote:
+      "Shows strong anatomical knowledge and gentle bedside manner. Very proactive with chest physiotherapy and early mobilization protocols.",
+  },
+  {
+    name: "Arvind K.",
+    role: "Shoulder Rehab Patient · Coimbatore",
+    quote:
+      "Gokulakrishnan guided my shoulder rehabilitation with remarkable patience and care. He explained every movement clearly, and my mobility and daily comfort improved steadily.",
+  },
+];
+
 function CertModal({ cert, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -142,12 +182,147 @@ function CertModal({ cert, onClose }) {
   );
 }
 
+const MAX_REVIEW_WORDS = 25;
+const MAX_REVIEW_CHARS = 180;
+
+function countWords(text) {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function clampReviewWords(text) {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= MAX_REVIEW_WORDS) return text;
+  return words.slice(0, MAX_REVIEW_WORDS).join(" ");
+}
+
+function ReviewModal({ form, setForm, onSubmit, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-[100] grid place-items-center p-4 modal-fade" role="dialog" aria-modal="true" aria-label="Leave a review">
+      <button className="absolute inset-0 bg-ink/70 backdrop-blur-sm cursor-default" aria-label="Close review form" onClick={onClose} />
+      <div className="relative modal-pop w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-4 p-6 border-b border-ink/10">
+          <div>
+            <h3 className="font-display text-2xl font-semibold text-ink">Share your feedback</h3>
+            <p className="mt-1 text-sm text-ink/65">Worked with me as a patient, colleague, or supervisor?</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="grid place-items-center w-10 h-10 shrink-0 rounded-full hover:bg-mint">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <form onSubmit={onSubmit} className="p-6 space-y-4">
+          <div>
+            <span className="block text-sm font-medium text-ink/80">Rating</span>
+            <div className="mt-1.5 flex items-center gap-1.5" role="group" aria-label="Rating">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, rating: star }))}
+                  aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
+                  aria-pressed={form.rating === star}
+                  className={`p-1 rounded-lg transition hover:scale-110 ${
+                    star <= form.rating ? "text-coral" : "text-ink/20"
+                  }`}
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="review-name" className="block text-sm font-medium text-ink/80">Your name</label>
+            <input
+              id="review-name"
+              type="text"
+              required
+              autoFocus
+              maxLength={50}
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder="e.g. Dr. Ramesh K. or Priya M."
+              className="mt-1.5 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="review-role" className="block text-sm font-medium text-ink/80">Role or city (optional)</label>
+            <input
+              id="review-role"
+              type="text"
+              maxLength={60}
+              value={form.role}
+              onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+              placeholder="e.g. Outpatient Patient · Chennai"
+              className="mt-1.5 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="review-quote" className="block text-sm font-medium text-ink/80">Your review</label>
+              <span className={`text-xs font-medium ${countWords(form.quote) >= MAX_REVIEW_WORDS ? "text-coral" : "text-ink/50"}`}>
+                {countWords(form.quote)} / {MAX_REVIEW_WORDS} words
+              </span>
+            </div>
+            <textarea
+              id="review-quote"
+              rows={3}
+              required
+              maxLength={MAX_REVIEW_CHARS}
+              value={form.quote}
+              onChange={(e) => {
+                const val = e.target.value;
+                const next = countWords(val) > MAX_REVIEW_WORDS ? clampReviewWords(val) : val;
+                setForm((f) => ({ ...f, quote: next }));
+              }}
+              placeholder="Share your experience (up to 25 words)..."
+              className="mt-1.5 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none resize-none"
+            />
+          </div>
+
+          <div className="pt-2 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-ink/70 hover:bg-mint/60"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-xl bg-teal px-6 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              Submit review
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 const NAV = [
   ["about", "About"],
   ["experience", "Experience"],
   ["skills", "Skills"],
   ["research", "Research"],
   ["learning", "Learning"],
+  ["reviews", "Reviews"],
   ["contact", "Contact"],
 ];
 
@@ -214,7 +389,41 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [cert, setCert] = useState(null);
+  const [reviews, setReviews] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("physio_reviews_v1") || "[]");
+      return Array.isArray(saved) && saved.length ? [...saved, ...REVIEWS] : REVIEWS;
+    } catch {
+      return REVIEWS;
+    }
+  });
+  const [reviewForm, setReviewForm] = useState({ name: "", role: "", rating: 5, quote: "" });
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewSent, setReviewSent] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(() => (reviews.length >= 3 ? 1 : 0));
   const modelRef = useRef(null);
+
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    const name = reviewForm.name.trim().slice(0, 50);
+    const quote = clampReviewWords(reviewForm.quote.trim()).slice(0, MAX_REVIEW_CHARS);
+    const role = reviewForm.role.trim().slice(0, 60) || "Patient / Colleague";
+    if (!name || !quote) return;
+    const nextReview = { name, role, rating: reviewForm.rating, quote };
+    setReviews((prev) => [nextReview, ...prev]);
+    setReviewIndex(0);
+    try {
+      const saved = JSON.parse(localStorage.getItem("physio_reviews_v1") || "[]");
+      const updated = Array.isArray(saved) ? [nextReview, ...saved] : [nextReview];
+      localStorage.setItem("physio_reviews_v1", JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+    setReviewForm({ name: "", role: "", rating: 5, quote: "" });
+    setReviewOpen(false);
+    setReviewSent(true);
+    setTimeout(() => setReviewSent(false), 4000);
+  };
 
   useEffect(() => {
     const el = modelRef.current;
@@ -574,8 +783,85 @@ export default function App() {
         </div>
       </section>
 
+      {/* Reviews */}
+      <section id="reviews" className="py-24 bg-mint/50">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="relative z-20 mb-20 sm:mb-16 md:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <Reveal className="max-w-2xl">
+              <h2 className="font-display text-4xl sm:text-5xl text-ink leading-tight">Clinical & patient feedback</h2>
+              <p className="mt-4 text-lg text-ink/70 leading-relaxed">
+                Words from supervisors, colleagues, and patients I've worked with during my clinical rotations.
+              </p>
+            </Reveal>
+            <Reveal delay={80} className="flex flex-wrap items-center gap-3 shrink-0">
+              {reviewSent && (
+                <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-teal shadow-sm">
+                  Thank you! Review added.
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setReviewOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Leave a review
+              </button>
+            </Reveal>
+          </div>
+          <ReviewCarousel
+            items={reviews}
+            activeIndex={reviewIndex}
+            onChangeIndex={setReviewIndex}
+            scale={0.8}
+            renderItem={(r, { isCenter }) => (
+              <figure
+                className={`flex flex-col justify-between rounded-3xl bg-white p-6 sm:p-7 transition-shadow duration-300 ${
+                  isCenter
+                    ? "min-h-[300px] sm:min-h-[285px] border border-teal/25 shadow-xl ring-1 ring-inset ring-teal/15"
+                    : "min-h-[245px] border border-ink/10 shadow-sm cursor-pointer hover:border-teal/30"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-1 text-coral" aria-label={`${r.rating ?? 5} out of 5 stars`}>
+                    {Array.from({ length: 5 }).map((_, starIdx) => (
+                      <svg
+                        key={starIdx}
+                        width={isCenter ? "17" : "15"}
+                        height={isCenter ? "17" : "15"}
+                        viewBox="0 0 24 24"
+                        fill={starIdx < (r.rating ?? 5) ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <blockquote className={`mt-3.5 text-ink/85 leading-relaxed ${isCenter ? "text-base" : "text-sm line-clamp-4"}`}>
+                    “{r.quote}”
+                  </blockquote>
+                </div>
+                <figcaption className="mt-5 pt-4 border-t border-ink/10 flex items-center gap-3">
+                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-mint font-display font-semibold text-teal text-sm">
+                    {r.name.split(" ").filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("") || "R"}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-ink truncate">{r.name}</p>
+                    <p className="text-xs text-ink/60 truncate">{r.role}</p>
+                  </div>
+                </figcaption>
+              </figure>
+            )}
+          />
+        </div>
+      </section>
+
       {/* Contact */}
-      <section id="contact" className="py-24 bg-mint/50">
+      <section id="contact" className="py-24">
         <div className="mx-auto max-w-4xl px-5 text-center">
           <Reveal>
             <h2 className="font-display text-4xl sm:text-5xl leading-tight">Looking for a physiotherapist to join your team?</h2>
@@ -646,6 +932,14 @@ export default function App() {
       </section>
 
       {cert && <CertModal cert={cert} onClose={() => setCert(null)} />}
+      {reviewOpen && (
+        <ReviewModal
+          form={reviewForm}
+          setForm={setReviewForm}
+          onSubmit={handleReviewSubmit}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
 
       <footer className="bg-ink text-white/70 py-8 text-center text-sm">
         © {new Date().getFullYear()} {PROFILE.name} · Physiotherapist
