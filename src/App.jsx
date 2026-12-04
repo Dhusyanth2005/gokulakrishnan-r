@@ -15,6 +15,24 @@ import skillProblemSolvingIcon from "./assets/skills/skill-problem-solving.png";
 import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
 import glitterTexture from "./assets/glitter-texture.svg";
 import ReviewCarousel from "./components/ReviewCarousel";
+import DepthCarousel from "./components/DepthCarousel";
+import work1Img from "./assets/works/work-1.jpg";
+import work2Img from "./assets/works/work-2.jpg";
+import work3Img from "./assets/works/work-3.jpg";
+import work4Img from "./assets/works/work-4.jpg";
+import work5Img from "./assets/works/work-5.jpg";
+import work6Img from "./assets/works/work-6.jpg";
+import work7Img from "./assets/works/work-7.jpg";
+
+const WORKS = [
+  { image: work1Img, alt: "Leading a group upper-limb mobility session in Nagapattinam" },
+  { image: work2Img, alt: "In the physiotherapy department beside a shoulder wheel" },
+  { image: work3Img, alt: "Supervising prone forearm support rehabilitation" },
+  { image: work4Img, alt: "Guiding standing lumbar extension screening" },
+  { image: work5Img, alt: "Supervising McKenzie prone press-up exercise" },
+  { image: work6Img, alt: "Guiding single knee-to-chest Williams flexion stretch" },
+  { image: work7Img, alt: "Supervising crook-lying core and pelvic mobility exercise" },
+];
 
 /* ---------- Content (from Gokulakrishnan_R_CV) ---------- */
 const PROFILE = {
@@ -318,6 +336,7 @@ function ReviewModal({ form, setForm, onSubmit, onClose }) {
 
 const NAV = [
   ["about", "About"],
+  ["works", "Works"],
   ["experience", "Experience"],
   ["skills", "Skills"],
   ["research", "Research"],
@@ -344,12 +363,12 @@ function useReveal() {
   return [ref, shown];
 }
 
-function Reveal({ children, delay = 0, className = "" }) {
+function Reveal({ children, delay = 0, className = "", fall = false }) {
   const [ref, shown] = useReveal();
   return (
     <div
       ref={ref}
-      className={`reveal ${shown ? "reveal-in" : ""} ${className}`}
+      className={`${fall ? "reveal-fall" : "reveal"} ${shown ? "reveal-in" : ""} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
@@ -485,7 +504,8 @@ export default function App() {
         .text-teal{color:var(--teal)} .bg-teal{background:var(--teal)} .bg-mint{background:var(--mint)}
         .text-coral{color:var(--coral)} .bg-coral{background:var(--coral)} .border-teal{border-color:var(--teal)}
         .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-        .reveal-in{opacity:1;transform:none}
+        .reveal-fall{opacity:0;transform:translateY(-52px) scale(.94) rotate(-1.5deg);transition:opacity .75s ease,transform .85s cubic-bezier(.22,1.15,.36,1)}
+        .reveal-in,.reveal-fall.reveal-in{opacity:1;transform:none}
         .ecg{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s .3s cubic-bezier(.4,0,.2,1) forwards,beat 3.2s 3s ease-in-out infinite}
         @keyframes draw{to{stroke-dashoffset:0}}
         @keyframes beat{0%,100%{opacity:1}50%{opacity:.55}}
@@ -505,7 +525,7 @@ export default function App() {
         a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:8px}
         @media (prefers-reduced-motion:reduce){
           html{scroll-behavior:auto}
-          .reveal,.hero-in{opacity:1;transform:none;animation:none;transition:none}
+          .reveal,.reveal-fall,.hero-in{opacity:1;transform:none;animation:none;transition:none}
           .ecg{animation:none;stroke-dashoffset:0}.vertebra,.pulse-dot,.modal-fade,.modal-pop{animation:none}
         }
       `}</style>
@@ -651,6 +671,65 @@ export default function App() {
               <p className="text-ink/70">Bachelor of Physiotherapy (BPT) · Nagapattinam · 2021 – 2025</p>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Works */}
+      <section id="works" className="py-24 border-t border-ink/5">
+        <div className="mx-auto max-w-6xl px-5">
+          <SectionHead
+            title="Clinical works"
+            note="Moments from hands-on patient rehabilitation, exercise supervision, and community physiotherapy sessions."
+          />
+          {/* Mobile: DepthCarousel */}
+          <div className="md:hidden pb-4" style={{ height: "520px", position: "relative" }}>
+            <DepthCarousel
+              items={WORKS}
+              depth={220}
+              spread={90}
+              tilt={22}
+              tiltDirection="right"
+              perspective={1400}
+              visibleCards={4}
+              falloff={0.2}
+              blur={6}
+              autoplay={false}
+              loop
+              cardWidth={310}
+              cardHeight={400}
+              radius={18}
+              tint="#05060a"
+              duration={700}
+              ease="power3.out"
+              autoplayDelay={3200}
+              showControls
+              showIndicators
+            />
+          </div>
+
+          {/* Desktop: Flowing gallery */}
+          <div className="hidden md:grid md:grid-cols-12 gap-5">
+            {WORKS.map((w, i) => (
+              <Reveal
+                key={w.alt}
+                delay={i * 110}
+                fall
+                className={i === 0 ? "md:col-span-6" : "md:col-span-3"}
+              >
+                <figure className="group relative h-80 overflow-hidden rounded-3xl border border-ink/10 bg-mint/30 shadow-sm transition duration-500 hover:-translate-y-1 hover:shadow-xl">
+                  <img
+                    src={w.image}
+                    alt={w.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-105"
+                  />
+                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent p-5 pt-14 text-sm font-medium text-white opacity-0 translate-y-2 transition duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+                    {w.alt}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
