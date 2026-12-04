@@ -249,7 +249,7 @@ const DepthCarousel = ({
       drag.v = (e.clientX - drag.lastX) / dt;
       drag.lastX = e.clientX;
       drag.lastT = now;
-      posRef.current = drag.startPos - dx / stepPx;
+      posRef.current = drag.startPos - clamp(dx / stepPx, -1.15, 1.15);
       layout(posRef.current);
     },
     [layout]
@@ -262,8 +262,10 @@ const DepthCarousel = ({
     if (!drag.moved) return;
     const cfg = cfgRef.current;
     const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
-    const projected = posRef.current - (drag.v * 180) / stepPx;
-    setFocus(Math.round(projected), true);
+    const projected = posRef.current - (drag.v * 120) / stepPx;
+    const rawDelta = projected - drag.startPos;
+    const step = rawDelta > 0.2 ? 1 : rawDelta < -0.2 ? -1 : 0;
+    setFocus(Math.round(drag.startPos) + step, true);
   }, [setFocus]);
 
   const onKeyDown = useCallback(
