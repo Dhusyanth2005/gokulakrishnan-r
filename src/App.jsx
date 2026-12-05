@@ -19,7 +19,7 @@ import skillTeamworkIcon from "./assets/skills/skill-teamwork.png";
 import glitterTexture from "./assets/glitter-texture.svg";
 import logoImg from "./assets/logo.png";
 import ReviewCarousel from "./components/ReviewCarousel";
-import DepthCarousel from "./components/DepthCarousel";
+import MobileWorksSlider from "./components/MobileWorksSlider";
 
 /* ---------- Content (from Gokulakrishnan_R_CV) ---------- */
 const PROFILE = {
@@ -40,6 +40,7 @@ const EXPERIENCE = [
   { role: "Intern", org: "Shree Sivaa Hospital", place: "Coimbatore", when: "Apr 2026" },
   { role: "Intern", org: "Pro Care Physiotherapy and Rehabilitation Center", place: "Coimbatore", when: "May 2026" },
   { role: "Intern", org: "Omandurar Government Multi-Super Speciality Hospital", place: "Chennai", when: "Jul – Oct 2026" },
+  { role: "Physiotherapist", org: "Amudhan Physiotherapy Clinic", place: "Mannargudi, Thiruvarur", when: "3+ Years · Current" },
 ];
 
 const SKILLS = [
@@ -657,8 +658,8 @@ function PortfolioPage() {
             <p className="text-xl leading-relaxed text-ink/80">{PROFILE.objective}</p>
             <dl className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {[
-                [EXPERIENCE.length, "clinical rotations"],
-                [3, "cities"],
+                [EXPERIENCE.length, "clinical experiences"],
+                [4, "cities"],
                 [CERTS.length, "courses & conferences"],
               ].map(([n, l]) => (
                 <div key={l} className="rounded-2xl bg-mint p-4 sm:p-5 flex items-baseline justify-between gap-3 sm:block">
@@ -669,7 +670,8 @@ function PortfolioPage() {
             </dl>
             <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-5">
               <p className="font-semibold">Sir Issac Newton College of Physiotherapy</p>
-              <p className="text-ink/70">Bachelor of Physiotherapy (BPT) · Nagapattinam · 2021 – 2025</p>
+              <p className="mt-0.5 text-ink/70">Bachelor of Physiotherapy (BPT) · Nagapattinam · 2021 – 2025</p>
+              <p className="mt-1.5 text-sm font-medium text-teal">Affiliated to The Tamil Nadu Dr. M.G.R. Medical University</p>
             </div>
           </Reveal>
         </div>
@@ -691,30 +693,9 @@ function PortfolioPage() {
             </div>
           ) : (
             <>
-              {/* Mobile: DepthCarousel */}
-              <div className="md:hidden pb-4" style={{ height: "520px", position: "relative" }}>
-                <DepthCarousel
-                  items={works}
-                  depth={220}
-                  spread={90}
-                  tilt={22}
-                  tiltDirection="right"
-                  perspective={1400}
-                  visibleCards={4}
-                  falloff={0.2}
-                  blur={6}
-                  autoplay={false}
-                  loop
-                  cardWidth={310}
-                  cardHeight={400}
-                  radius={18}
-                  tint="#05060a"
-                  duration={700}
-                  ease="power3.out"
-                  autoplayDelay={3200}
-                  showControls
-                  showIndicators
-                />
+              {/* Mobile: Smooth native scroll-snap slider */}
+              <div className="md:hidden -mx-5">
+                <MobileWorksSlider items={works} />
               </div>
 
               {/* Desktop: Flowing gallery */}
