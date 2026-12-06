@@ -501,7 +501,7 @@ function PortfolioPage() {
     <div className="bg-paper text-ink font-body antialiased overflow-x-hidden">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap');
-        :root{--ink:#0C2340;--teal:#0EA5E9;--mint:#E0F2FE;--paper:#F5FAFF;--coral:#F26B5B}
+        :root{--ink:#0B2E3A;--teal:#0E8C8C;--mint:#DFF3EE;--paper:#F7FBFA;--coral:#F26B5B}
         html{scroll-behavior:smooth}
         .font-display{font-family:'Fraunces',Georgia,serif;font-optical-sizing:auto}
         .font-body{font-family:'Figtree',system-ui,sans-serif}
@@ -520,10 +520,10 @@ function PortfolioPage() {
         @keyframes ping{0%,100%{transform:scale(1)}50%{transform:scale(1.8)}}
         .hero-in{opacity:0;transform:translateY(24px);animation:heroIn .9s cubic-bezier(.2,.7,.2,1) forwards}
         @keyframes heroIn{to{opacity:1;transform:none}}
-        .grid-bg{background-image:linear-gradient(rgba(14,165,233,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,165,233,.07) 1px,transparent 1px);background-size:36px 36px}
+        .grid-bg{background-image:linear-gradient(rgba(14,140,140,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,140,140,.07) 1px,transparent 1px);background-size:36px 36px}
         .modal-fade{animation:mfade .25s ease both}.modal-pop{animation:mpop .35s cubic-bezier(.2,.8,.2,1) both}
         @keyframes mfade{from{opacity:0}to{opacity:1}}@keyframes mpop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
-        .tl-line{background:linear-gradient(var(--teal),rgba(14,165,233,.1))}
+        .tl-line{background:linear-gradient(var(--teal),rgba(14,140,140,.1))}
         .glitter-card{position:relative;overflow:hidden}
         .glitter-card::after{content:"";position:absolute;inset:-40% -20%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.18) 50%,transparent 62%);transform:translateX(-65%);transition:transform .9s ease}
         .glitter-card:hover::after,.glitter-card.is-shining::after{transform:translateX(65%)}
@@ -609,7 +609,7 @@ function PortfolioPage() {
           <div className="hero-in relative h-[340px] sm:h-[420px] lg:h-[540px]" style={{ animationDelay: ".4s" }}>
             <div
               className="pointer-events-none absolute inset-4 rounded-full"
-              style={{ background: "radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(14,165,233,0.06) 48%, transparent 72%)" }}
+              style={{ background: "radial-gradient(circle, rgba(14,140,140,0.22) 0%, rgba(14,140,140,0.06) 48%, transparent 72%)" }}
               aria-hidden="true"
             />
             <model-viewer
@@ -800,14 +800,14 @@ function PortfolioPage() {
       </section>
 
       {/* Research */}
-      <section id="research" className="py-24 bg-gradient-to-br from-[#075985] via-[#0369A1] to-[#0284C7] text-white">
+      <section id="research" className="py-24 bg-ink text-white">
         <div className="mx-auto max-w-6xl px-5 grid lg:grid-cols-[.8fr_1.2fr] gap-12 items-center">
           <Reveal>
             <h2 className="font-display text-4xl sm:text-5xl leading-tight">Research project</h2>
             <p className="mt-4 text-white/70 text-lg">Studied during my Bachelor of Physiotherapy.</p>
           </Reveal>
           <Reveal delay={120}>
-            <div className="rounded-3xl bg-white/10 ring-1 ring-white/20 p-8 backdrop-blur-sm">
+            <div className="rounded-3xl bg-white/5 ring-1 ring-white/15 p-8">
               <h3 className="font-display text-2xl sm:text-3xl leading-snug">
                 Effect of McKenzie extension exercise along with Williams flexion exercise to improve the thoracolumbar mobility among college students
               </h3>
@@ -948,10 +948,10 @@ function PortfolioPage() {
       </section>
 
       {/* Footer & Contact */}
-      <footer id="contact" className="relative overflow-hidden bg-gradient-to-br from-[#075985] via-[#0369A1] to-[#0284C7] text-white">
+      <footer id="contact" className="relative overflow-hidden bg-ink text-white">
         <div
           className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full opacity-60"
-          style={{ background: "radial-gradient(circle, rgba(14,165,233,0.28) 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(14,140,140,0.28) 0%, transparent 70%)" }}
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-10">
@@ -1025,16 +1025,16 @@ function PortfolioPage() {
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
-                  className="group flex items-start gap-3.5 rounded-2xl bg-white/10 ring-1 ring-white/20 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/15 hover:ring-white/40"
+                  className="group flex items-start gap-3.5 rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10 hover:ring-teal/60"
                 >
-                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-white/15 text-[#BAE6FD] transition-colors group-hover:bg-white group-hover:text-[#0369A1]">
+                  <span className="grid place-items-center w-10 h-10 shrink-0 rounded-xl bg-teal/20 text-[#7CE0D3] transition-colors group-hover:bg-teal group-hover:text-white">
                     {icon}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs uppercase tracking-wider text-white/55 flex items-center gap-1">
                       {l}
                       {external && (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#BAE6FD]">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#7CE0D3]">
                           <path d="M14 4h6v6M20 4l-9 9" />
                         </svg>
                       )}
