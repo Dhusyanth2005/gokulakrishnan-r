@@ -26,7 +26,7 @@ const PROFILE = {
   name: "Gokulakrishnan R",
   role: "Physiotherapist",
   phone: "+91 9942832886",
-  email: "krishnankinetic@gmail.com",
+  email: "krishnan.kinetic@gmail.com",
   linkedin: "https://www.linkedin.com/in/gokulakrishnan-r-377737406",
   objective:
     "I want to work in a progressive healthcare organization where I can apply my physiotherapy knowledge, clinical skills and evidence-based practice to improve patient outcomes, while continuing to build my professional competence.",
